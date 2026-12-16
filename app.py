@@ -1,12 +1,14 @@
 import os
 
-from flask import Flask, render_template
+from flask import Flask, render_template, request, redirect, url_for, flash
 from models import db, Customer, Car, Booking, Payment
 from dotenv import load_dotenv
 
 load_dotenv()
 
 app = Flask(__name__)
+
+app.config['SECRET_KEY'] = os.environ.get('SECRET_KEY', 'my-car-rental-secret')
 
 
 database_url = os.environ.get('DATABASE_URL')
@@ -31,3 +33,44 @@ def home():
 def cars():
     all_cars = Car.query.all()
     return render_template('cars.html', cars=all_cars)
+
+@app.route('/cars/add', methods=['GET', 'POST'])
+def add_car():
+    if request.method == 'POST':
+
+        make_model = request.form.get('make_model', '').strip()
+        registration = request.form.get('registration', '').strip().upper()
+        
+        try:
+            daily_rate = float(request.form.get('daily_rate', ''))
+        except ValueError:
+            flash('Please enter a valid daily rental rate.', 'error')
+            return render_template('add_car.html')
+    
+        if daily_rate <= 0:
+            flash('Daily rental rate must be greater than zero.', 'error')
+            return render_template('add_car.html')
+
+        existing_car = Car.query.filter_by(registration=registration).first()
+
+        if existing_car:
+            flash('A car with this registration already exists.', 'error')
+            return render_template('add_car.html')
+    
+        availability_status = request.form.get('availability_status')
+
+        new_car = Car(
+            make_model=make_model,
+            registration=registration,
+            daily_rate=daily_rate,
+            availability_status=availability_status
+        )
+
+        db.session.add(new_car)
+        db.session.commit()
+
+        flash('Car added successfully!', 'success')
+
+        return redirect(url_for('cars'))
+
+    return render_template('add_car.html')
