@@ -12,6 +12,7 @@ class Customer(db.Model):
     email = db.Column(db.String(100))
     phone = db.Column(db.String(20))
     address = db.Column(db.String(255))
+    bookings = db.relationship('Booking', backref='customer', lazy=True)
     
 class Car(db.Model):
     __tablename__ = 'cars'
@@ -21,6 +22,7 @@ class Car(db.Model):
     registration = db.Column(db.String, unique=True, nullable=False)
     daily_rate = db.Column(db.Numeric(8, 2), nullable=False)
     availability_status = db.Column(db.String, nullable=False)
+    bookings = db.relationship('Booking', backref='car', lazy=True)
     
 class Booking(db.Model):
     __tablename__ = 'bookings'
@@ -42,6 +44,7 @@ class Booking(db.Model):
     collection_date = db.Column(db.Date)
     actual_return_date = db.Column(db.Date)
     status = db.Column(db.String(20), nullable=False)
+    payments = db.relationship('Payment', backref='booking', lazy=True)
     
 class Payment(db.Model):
     __tablename__ = 'payments'
