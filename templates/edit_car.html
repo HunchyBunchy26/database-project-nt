@@ -4,34 +4,34 @@
 
     <h2>Edit Car Details</h2>
 
-    <form method="POST">
+    <form method="POST" class="form-card">
 
-        <label for="make_model">Make and Model:</label>
-        <input type="text" id="make_model" name="make_model"
+        <div class="form-group">
+            <label for="make_model">Make and Model:</label>
+            <input type="text" id="make_model" name="make_model"
                value="{{ car.make_model }}" required>
+        </div>
 
-        <br><br>
-
-        <label for="registration">Registration:</label>
-        <input type="text" id="registration" name="registration"
+        <div class="form-group">
+            <label for="registration">Registration:</label>
+            <input type="text" id="registration" name="registration"
                value="{{ car.registration }}" required>
+        </div>
 
-        <br><br>
-
-        <label for="daily_rate">Daily Rental Rate (€):</label>
-        <input type="number" id="daily_rate" name="daily_rate"
+        <div class="form-group">
+            <label for="daily_rate">Daily Rental Rate (€):</label>
+            <input type="number" id="daily_rate" name="daily_rate"
                value="{{ car.daily_rate }}" step="0.01" min="0.01" required>
+        </div>
 
-        <br><br>
-
-        <label for="availability_status">Availability Status:</label>
-        <select id="availability_status" name="availability_status" required>
-            <option value="Available" {% if car.availability_status == 'Available' %}selected{% endif %}>Available</option>
-            <option value="Rented" {% if car.availability_status == 'Rented' %}selected{% endif %}>Rented</option>
-            <option value="Maintenance" {% if car.availability_status == 'Maintenance' %}selected{% endif %}>Maintenance</option>
-        </select>
-
-        <br><br>
+        <div class="form-group">
+            <label for="availability_status">Availability Status:</label>
+            <select id="availability_status" name="availability_status" required>
+                <option value="Available" {% if car.availability_status == 'Available' %}selected{% endif %}>Available</option>
+                <option value="Rented" {% if car.availability_status == 'Rented' %}selected{% endif %}>Rented</option>
+                <option value="Maintenance" {% if car.availability_status == 'Maintenance' %}selected{% endif %}>Maintenance</option>
+            </select>
+        </div>
 
         <button type="submit">Save Changes</button>
 

@@ -7,15 +7,18 @@
 
     <p>Browse our available rental vehicles.</p>
 
+    <div class="car-grid">
     {% for car in cars %}
-        <div id="car-{{ car.car_id }}">
+        <div class="car-card" id="car-{{ car.car_id }}">
             <h3>{{ car.make_model }}</h3>
+
             <p>Registration: {{ car.registration }}</p>
             <p>Daily Rate: €{{ car.daily_rate }}</p>
             <p>Status: {{ car.availability_status }}</p>
-        </div>
 
-        <a href="{{ url_for('edit_car', car_id=car.car_id) }}">Edit</a>
+            <a href="{{ url_for('edit_car', car_id=car.car_id) }}">Edit Car</a>
+        </div>
     {% endfor %}
+</div>
 
 {% endblock %}
