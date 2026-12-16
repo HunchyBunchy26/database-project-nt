@@ -8,12 +8,14 @@
     <p>Browse our available rental vehicles.</p>
 
     {% for car in cars %}
-        <div>
+        <div id="car-{{ car.car_id }}">
             <h3>{{ car.make_model }}</h3>
             <p>Registration: {{ car.registration }}</p>
             <p>Daily Rate: €{{ car.daily_rate }}</p>
             <p>Status: {{ car.availability_status }}</p>
         </div>
+
+        <a href="{{ url_for('edit_car', car_id=car.car_id) }}">Edit</a>
     {% endfor %}
 
 {% endblock %}

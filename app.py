@@ -74,3 +74,44 @@ def add_car():
         return redirect(url_for('cars'))
 
     return render_template('add_car.html')
+
+@app.route('/cars/edit/<int:car_id>', methods=['GET', 'POST'])
+def edit_car(car_id):
+    car = Car.query.get_or_404(car_id)
+
+    if request.method == 'POST':
+
+        make_model = request.form.get('make_model', '').strip()
+        registration = request.form.get('registration', '').strip().upper()
+
+        try:
+            daily_rate = float(request.form.get('daily_rate', ''))
+        except ValueError:
+            flash('Please enter a valid daily rental rate.', 'error')
+            return render_template('edit_car.html', car=car)
+
+        if daily_rate <= 0:
+            flash('Daily rental rate must be greater than zero.', 'error')
+            return render_template('edit_car.html', car=car)
+
+        existing_car = Car.query.filter(
+            Car.registration == registration,
+            Car.car_id != car_id
+        ).first()
+
+        if existing_car:
+            flash('Another car already uses this registration.', 'error')
+            return render_template('edit_car.html', car=car)
+
+        car.make_model = make_model
+        car.registration = registration
+        car.daily_rate = daily_rate
+        car.availability_status = request.form.get('availability_status')
+
+        db.session.commit()
+
+        flash('Car details updated successfully!', 'success')
+
+        return redirect(url_for('cars', _anchor=f'car-{car.car_id}'))
+
+    return render_template('edit_car.html', car=car)
