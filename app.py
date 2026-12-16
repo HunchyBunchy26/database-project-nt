@@ -26,3 +26,8 @@ db.init_app(app)
 @app.route('/')
 def home():
     return render_template('index.html')
+
+@app.route('/cars')
+def cars():
+    all_cars = Car.query.all()
+    return render_template('cars.html', cars=all_cars)

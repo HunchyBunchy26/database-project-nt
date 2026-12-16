@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+    <h2>Our Cars</h2>
+
+    <p>Browse our available rental vehicles.</p>
+
+    {% for car in cars %}
+        <div>
+            <h3>{{ car.make_model }}</h3>
+            <p>Registration: {{ car.registration }}</p>
+            <p>Daily Rate: €{{ car.daily_rate }}</p>
+            <p>Status: {{ car.availability_status }}</p>
+        </div>
+    {% endfor %}
+
+{% endblock %}
