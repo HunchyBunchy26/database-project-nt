@@ -1,6 +1,6 @@
 import os
 
-from flask import Flask
+from flask import Flask, render_template
 from models import db, Customer, Car, Booking, Payment
 from dotenv import load_dotenv
 
@@ -25,4 +25,4 @@ db.init_app(app)
 
 @app.route('/')
 def home():
-    return 'Pick&Go Car Rental'
+    return render_template('index.html')
