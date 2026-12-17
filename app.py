@@ -34,6 +34,42 @@ def cars():
     all_cars = Car.query.all()
     return render_template('cars.html', cars=all_cars)
 
+@app.route('/customers')
+def customers():
+    all_customers = Customer.query.all()
+    return render_template('customers.html', customers=all_customers)
+
+@app.route('/customers/add', methods=['GET', 'POST'])
+def add_customer():
+    if request.method == 'POST':
+
+        first_name = request.form.get('first_name', '').strip()
+        last_name = request.form.get('last_name', '').strip()
+        email = request.form.get('email', '').strip()
+        phone = request.form.get('phone', '').strip()
+        address = request.form.get('address', '').strip()
+
+        if not first_name or not last_name:
+            flash('Please enter the customer first and last name.', 'error')
+            return render_template('add_customer.html')
+
+        new_customer = Customer(
+            first_name=first_name,
+            last_name=last_name,
+            email=email or None,
+            phone=phone or None,
+            address=address or None
+        )
+
+        db.session.add(new_customer)
+        db.session.commit()
+
+        flash('Customer added successfully!', 'success')
+
+        return redirect(url_for('customers', _anchor=f'customer-{new_customer.customer_id}'))
+
+    return render_template('add_customer.html')
+
 @app.route('/cars/add', methods=['GET', 'POST'])
 def add_car():
     if request.method == 'POST':
