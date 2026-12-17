@@ -55,6 +55,13 @@
                     </form>
                 {% endif %}
 
+                {% if booking.status == 'Active' %}
+                    <form action="{{ url_for('complete_booking', booking_id=booking.booking_id) }}"
+                        method="POST">
+                        <button type="submit">Mark as Returned</button>
+                    </form>
+                {% endif %}
+
             </div>
 
         {% endfor %}

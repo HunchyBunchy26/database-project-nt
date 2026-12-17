@@ -467,3 +467,25 @@ def start_booking(booking_id):
         'bookings',
         _anchor=f'booking-{booking.booking_id}'
     ))
+    
+@app.route('/bookings/complete/<int:booking_id>', methods=['POST'])
+def complete_booking(booking_id):
+
+    booking = Booking.query.get_or_404(booking_id)
+
+    if booking.status != 'Active':
+        flash('Only active bookings can be marked as returned.', 'error')
+        return redirect(url_for('bookings'))
+
+    booking.status = 'Completed'
+    booking.actual_return_date = date.today()
+    booking.car.availability_status = 'Available'
+
+    db.session.commit()
+
+    flash('Vehicle return recorded successfully!', 'success')
+
+    return redirect(url_for(
+        'bookings',
+        _anchor=f'booking-{booking.booking_id}'
+    ))
