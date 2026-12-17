@@ -26,7 +26,34 @@
 
                 <p>End Date: {{ booking.end_date }}</p>
 
+                <p>Collection Date: {{ booking.collection_date or 'Not collected' }}</p>
+
+                <p>Actual Return Date: {{ booking.actual_return_date or 'Not returned' }}</p>
+
                 <p>Status: {{ booking.status }}</p>
+
+
+                <div class="car-actions">
+                    <a href="{{ url_for('edit_booking', booking_id=booking.booking_id) }}">
+                        Edit Booking
+                    </a>
+                </div>
+
+                {% if booking.status == 'Requested' %}
+
+                    <form action="{{ url_for('confirm_booking', booking_id=booking.booking_id) }}"
+                        method="POST">
+                        <button type="submit">Confirm Booking</button>
+                    </form>
+
+                {% endif %}
+
+                {% if booking.status == 'Confirmed' %}
+                    <form action="{{ url_for('start_booking', booking_id=booking.booking_id) }}"
+                        method="POST">
+                        <button type="submit">Mark as Collected</button>
+                    </form>
+                {% endif %}
 
             </div>
 

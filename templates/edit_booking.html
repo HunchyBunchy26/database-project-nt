@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+    <h2>Edit Booking #{{ booking.booking_id }}</h2>
+
+    <p>Update the customer, vehicle or rental dates below.</p>
+
+    <form method="POST">
+
+        <label for="customer_id">Select Customer</label>
+        <select name="customer_id" id="customer_id" required>
+
+            {% for customer in customers %}
+                <option value="{{ customer.customer_id }}"
+                    {% if customer.customer_id == booking.customer_id %}selected{% endif %}>
+                    {{ customer.first_name }} {{ customer.last_name }}
+                </option>
+            {% endfor %}
+
+        </select>
+
+        <label for="car_id">Select Car</label>
+        <select name="car_id" id="car_id" required>
+
+            {% for car in cars %}
+                <option value="{{ car.car_id }}"
+                    {% if car.car_id == booking.car_id %}selected{% endif %}>
+                    {{ car.make_model }} - {{ car.registration }}
+                </option>
+            {% endfor %}
+
+        </select>
+
+        <label for="start_date">Rental Start Date</label>
+        <input type="date" name="start_date" id="start_date"
+            value="{{ booking.start_date }}" required>
+
+        <label for="end_date">Rental End Date</label>
+        <input type="date" name="end_date" id="end_date"
+            value="{{ booking.end_date }}" required>
+
+        <button type="submit">Update Booking</button>
+
+    </form>
+
+{% endblock %}

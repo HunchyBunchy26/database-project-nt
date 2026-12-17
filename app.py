@@ -315,7 +315,7 @@ def add_booking():
             booking_date=date.today(),
             start_date=start_date,
             end_date=end_date,
-            status='Confirmed'
+            status='Requested'
         )
 
         db.session.add(new_booking)
@@ -333,3 +333,137 @@ def add_booking():
         customers=all_customers,
         cars=all_cars
     )
+    
+@app.route('/bookings/edit/<int:booking_id>', methods=['GET', 'POST'])
+def edit_booking(booking_id):
+
+    booking = Booking.query.get_or_404(booking_id)
+
+    if booking.status not in ['Requested', 'Confirmed']:
+        flash('Only requested or confirmed bookings can be edited.', 'error')
+        return redirect(url_for(
+            'bookings',
+            _anchor=f'booking-{booking.booking_id}'
+        ))
+
+    all_customers = Customer.query.all()
+
+    all_cars = Car.query.filter(
+        (Car.availability_status == 'Available') |
+        (Car.car_id == booking.car_id)
+    ).all()
+
+    if request.method == 'POST':
+
+        customer_id = request.form.get('customer_id', type=int)
+        car_id = request.form.get('car_id', type=int)
+
+        customer = db.session.get(Customer, customer_id)
+        car = db.session.get(Car, car_id)
+
+        if not customer:
+            flash('Please select a valid customer.', 'error')
+            return redirect(url_for('edit_booking', booking_id=booking_id))
+
+        if not car or (car.availability_status != 'Available'
+                       and car.car_id != booking.car_id):
+            flash('Please select a car that is currently available.', 'error')
+            return redirect(url_for('edit_booking', booking_id=booking_id))
+
+        try:
+            start_date = datetime.strptime(
+                request.form.get('start_date', ''),
+                '%Y-%m-%d'
+            ).date()
+
+            end_date = datetime.strptime(
+                request.form.get('end_date', ''),
+                '%Y-%m-%d'
+            ).date()
+
+        except ValueError:
+            flash('Please enter valid rental dates.', 'error')
+            return redirect(url_for('edit_booking', booking_id=booking_id))
+
+        if start_date < date.today():
+            flash('Rental start date cannot be in the past.', 'error')
+            return redirect(url_for('edit_booking', booking_id=booking_id))
+
+        if end_date <= start_date:
+            flash('Rental end date must be after the start date.', 'error')
+            return redirect(url_for('edit_booking', booking_id=booking_id))
+
+        overlapping_booking = Booking.query.filter(
+            Booking.car_id == car_id,
+            Booking.booking_id != booking.booking_id,
+            Booking.status.in_(['Requested', 'Confirmed', 'Active']),
+            Booking.start_date < end_date,
+            Booking.end_date > start_date
+        ).first()
+
+        if overlapping_booking:
+            flash('This car is already booked for some or all of these dates.', 'error')
+            return redirect(url_for('edit_booking', booking_id=booking_id))
+
+        booking.customer_id = customer_id
+        booking.car_id = car_id
+        booking.start_date = start_date
+        booking.end_date = end_date
+
+        db.session.commit()
+
+        flash('Booking updated successfully!', 'success')
+
+        return redirect(url_for(
+            'bookings',
+            _anchor=f'booking-{booking.booking_id}'
+        ))
+
+    return render_template(
+        'edit_booking.html',
+        booking=booking,
+        customers=all_customers,
+        cars=all_cars
+    )
+    
+@app.route('/bookings/confirm/<int:booking_id>', methods=['POST'])
+def confirm_booking(booking_id):
+
+    booking = Booking.query.get_or_404(booking_id)
+
+    if booking.status != 'Requested':
+        flash('Only requested bookings can be confirmed.', 'error')
+        return redirect(url_for('bookings'))
+
+    booking.status = 'Confirmed'
+
+    db.session.commit()
+
+    flash('Booking confirmed successfully!', 'success')
+
+    return redirect(url_for(
+        'bookings',
+        _anchor=f'booking-{booking.booking_id}'
+    ))
+    
+@app.route('/bookings/start/<int:booking_id>', methods=['POST'])
+def start_booking(booking_id):
+
+    booking = Booking.query.get_or_404(booking_id)
+
+    if booking.status != 'Confirmed':
+        flash('Only confirmed bookings can be marked as collected.', 'error')
+        return redirect(url_for('bookings'))
+
+    booking.status = 'Active'
+    booking.collection_date = date.today()
+    booking.car.availability_status = 'Rented'
+
+    db.session.commit()
+
+    flash('Vehicle collection recorded successfully!', 'success')
+
+    return redirect(url_for(
+        'bookings',
+        _anchor=f'booking-{booking.booking_id}'
+    ))
