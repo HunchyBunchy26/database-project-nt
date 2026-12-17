@@ -25,6 +25,11 @@
                     class="{% if request.endpoint == 'bookings' %}active{% endif %}">
                     Bookings
                 </a>
+
+                <a href="{{ url_for('payments') }}"
+                    class="{% if request.endpoint == 'payments' %}active{% endif %}">
+                    Payments
+                </a>
             </nav>
     </header>
 

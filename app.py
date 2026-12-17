@@ -564,3 +564,18 @@ def record_payment(booking_id):
         'add_payment.html',
         booking=booking
     )
+    
+    
+# =================================================================================
+# PAYMENT MANAGEMENT
+# =================================================================================
+
+@app.route('/payments')
+def payments():
+
+    all_payments = Payment.query.all()
+
+    return render_template(
+        'payments.html',
+        payments=all_payments
+    )

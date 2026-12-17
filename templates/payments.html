@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+    <div class="booking-header">
+
+        <div>
+            <h2>Our Payments</h2>
+            <p>View all recorded customer payments.</p>
+        </div>
+
+    </div>
+
+    <div class="booking-grid">
+
+        {% for payment in payments %}
+
+            <div class="booking-card">
+
+                <h3>Payment {{ payment.payment_id }}</h3>
+
+                <p>
+                    <strong>Booking:</strong>
+                    {{ payment.booking.booking_id }}
+                </p>
+
+                <p>
+                    <strong>Customer:</strong>
+                    {{ payment.booking.customer.first_name }}
+                    {{ payment.booking.customer.last_name }}
+                </p>
+
+                <p>
+                    <strong>Vehicle:</strong>
+                    {{ payment.booking.car.make_model }}
+                </p>
+
+                <p>
+                    <strong>Payment Date:</strong>
+                    {{ payment.payment_date }}
+                </p>
+
+                <p>
+                    <strong>Amount:</strong>
+                    €{{ "%.2f"|format(payment.amount) }}
+                </p>
+
+                <p>
+                    <strong>Payment Method:</strong>
+                    {{ payment.payment_method }}
+                </p>
+
+                <p>
+                    <strong>Status:</strong>
+                    <span class="booking-status {{ payment.status|lower }}">
+                        {{ payment.status }}
+                    </span>
+                </p>
+
+            </div>
+
+        {% endfor %}
+
+    </div>
+
+{% endblock %}
