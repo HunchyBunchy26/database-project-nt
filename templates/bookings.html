@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+    <h2>Our Bookings</h2>
+
+    <a href="{{ url_for('add_booking') }}">Create a New Booking</a>
+
+    <p>View and manage all customer bookings.</p>
+
+    <div class="booking-grid">
+
+        {% for booking in bookings %}
+
+            <div class="booking-card" id="booking-{{ booking.booking_id }}">
+
+                <h3>Booking #{{ booking.booking_id }}</h3>
+
+                <p>Customer: {{ booking.customer.first_name }} {{ booking.customer.last_name }}</p>
+
+                <p>Car: {{ booking.car.make_model }}</p>
+
+                <p>Booking Date: {{ booking.booking_date }}</p>
+
+                <p>Start Date: {{ booking.start_date }}</p>
+
+                <p>End Date: {{ booking.end_date }}</p>
+
+                <p>Status: {{ booking.status }}</p>
+
+            </div>
+
+        {% endfor %}
+
+    </div>
+
+{% endblock %}

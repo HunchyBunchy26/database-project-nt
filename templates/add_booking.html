@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+    <h2>Create a New Booking</h2>
+
+    <p>Enter the details below to create a customer booking.</p>
+
+    <form method="POST">
+
+        <label for="customer_id">Select Customer</label>
+        <select name="customer_id" id="customer_id" required>
+            <option value="">Choose a customer</option>
+
+            {% for customer in customers %}
+                <option value="{{ customer.customer_id }}">
+                    {{ customer.first_name }} {{ customer.last_name }}
+                </option>
+            {% endfor %}
+        </select>
+
+        <label for="car_id">Select Car</label>
+        <select name="car_id" id="car_id" required>
+            <option value="">Choose a car</option>
+
+            {% for car in cars %}
+                <option value="{{ car.car_id }}">
+                    {{ car.make_model }} - {{ car.registration }}
+                </option>
+            {% endfor %}
+        </select>
+
+        <label for="start_date">Rental Start Date</label>
+        <input type="date" name="start_date" id="start_date" required>
+
+        <label for="end_date">Rental End Date</label>
+        <input type="date" name="end_date" id="end_date" required>
+
+        <button type="submit">Create Booking</button>
+
+    </form>
+
+{% endblock %}

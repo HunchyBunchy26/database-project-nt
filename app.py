@@ -2,6 +2,7 @@ import os
 
 from flask import Flask, render_template, request, redirect, url_for, flash
 from models import db, Customer, Car, Booking, Payment
+from datetime import date, datetime
 from dotenv import load_dotenv
 
 load_dotenv()
@@ -236,3 +237,99 @@ def delete_customer(customer_id):
     flash('Customer deleted successfully!', 'success')
 
     return redirect(url_for('customers'))
+
+
+# =================================================================================
+# BOOKING MANAGEMENT
+# =================================================================================
+
+@app.route('/bookings')
+def bookings():
+    all_bookings = Booking.query.all()
+    return render_template('bookings.html', bookings=all_bookings)
+
+@app.route('/bookings/add', methods=['GET', 'POST'])
+def add_booking():
+
+    all_customers = Customer.query.all()
+    all_cars = Car.query.filter_by(availability_status='Available').all()
+
+    if request.method == 'POST':
+
+        customer_id = int(request.form.get('customer_id'))
+        car_id = int(request.form.get('car_id'))
+        start_date = request.form.get('start_date')
+        end_date = request.form.get('end_date')
+        
+        
+        customer = Customer.query.get(customer_id)
+        car = Car.query.get(car_id)
+
+        if not customer:
+            flash('Please select a valid customer.', 'error')
+            return redirect(url_for('add_booking'))
+
+        if not car or car.availability_status != 'Available':
+            flash('Please select a car that is currently available.', 'error')
+            return redirect(url_for('add_booking'))
+        
+        
+        start_date = datetime.strptime(start_date, '%Y-%m-%d').date()
+        end_date = datetime.strptime(end_date, '%Y-%m-%d').date()        
+        
+
+        if start_date < date.today():
+            flash('Rental start date cannot be in the past.', 'error')
+            return render_template(
+                'add_booking.html',
+                customers=all_customers,
+                cars=all_cars
+            )
+
+        if end_date <= start_date:
+            flash('Rental end date must be after the start date.', 'error')
+            return render_template(
+                'add_booking.html',
+                customers=all_customers,
+                cars=all_cars
+            )
+            
+        overlapping_booking = Booking.query.filter(
+            Booking.car_id == car_id,
+            Booking.status.in_(['Requested', 'Confirmed', 'Active']),
+            Booking.start_date < end_date,
+            Booking.end_date > start_date
+        ).first()
+
+        if overlapping_booking:
+            flash('This car is already booked for some or all of these dates.', 'error')
+            return render_template(
+                'add_booking.html',
+                customers=all_customers,
+                cars=all_cars
+            )
+
+        new_booking = Booking(
+            customer_id=customer_id,
+            car_id=car_id,
+            booking_date=date.today(),
+            start_date=start_date,
+            end_date=end_date,
+            status='Confirmed'
+        )
+
+        db.session.add(new_booking)
+        db.session.commit()
+
+        flash('Booking created successfully!', 'success')
+
+        return redirect(url_for(
+            'bookings',
+            _anchor=f'booking-{new_booking.booking_id}'
+        ))
+
+    return render_template(
+        'add_booking.html',
+        customers=all_customers,
+        cars=all_cars
+    )
