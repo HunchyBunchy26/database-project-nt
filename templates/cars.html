@@ -2,29 +2,40 @@
 
 {% block content %}
 
-    <h2>Our Cars</h2>
-    <a href="{{ url_for('add_car') }}">Add a New Car</a>
+    <div class="booking-header">
 
-    <p>Browse our available rental vehicles.</p>
+        <div>
+            <h2>Our Cars</h2>
+            <p>Browse our available rental vehicles.</p>
+        </div>
+
+        <a href="{{ url_for('add_car') }}" class="add-new-button">
+            + Add a New Car
+        </a>
+
+    </div>
 
     <div class="car-grid">
         {% for car in cars %}
             <div class="car-card" id="car-{{ car.car_id }}">
                 <h3>{{ car.make_model }}</h3>
 
-                <p>Registration: {{ car.registration }}</p>
-                <p>Daily Rate: €{{ car.daily_rate }}</p>
+                <p><strong>Registration: </strong> {{ car.registration }}</p>
+                <p><strong>Daily Rate: </strong> €{{ car.daily_rate }}</p>
                 <p>
-                    Status:
+                    <strong>Status: </strong>
                     <span class="status {{ car.availability_status|lower }}">
                         {{ car.availability_status }}
                     </span>
                 </p>
 
-                <div class="car-actions">
+                <div class="card-actions">
 
                     {% if car.availability_status != 'Rented' %}
-                        <a href="{{ url_for('edit_car', car_id=car.car_id) }}">Edit Car</a>
+                        <a href="{{ url_for('edit_car', car_id=car.car_id) }}"
+                        class="edit-button">
+                        Edit Car
+                    </a>
                     {% else %}
                         <span>Editing unavailable while rented.</span>
                     {% endif %}

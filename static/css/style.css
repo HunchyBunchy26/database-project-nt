@@ -41,11 +41,39 @@ header {
     background-color: var(--dark-charcoal);
     color: var(--white);
     padding: 25px 40px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
 }
 
 header h1 {
     margin: 0;
     font-size: 26px;
+}
+
+/* NAVIGATION */
+header nav {
+    display: flex;
+    align-items: center;
+    gap: 30px;
+}
+
+header nav a {
+    color: var(--white);
+    text-decoration: none;
+    font-size: 15px;
+    font-weight: 600;
+    transition: color 0.2s ease;
+}
+
+header nav a.active {
+    color: var(--white);
+    border-bottom: 2px solid var(--white);
+    padding-bottom: 6px;
+}
+
+header nav a:hover {
+    color: var(--light-grey);
 }
 
 /* PAGE HEADINGS */
@@ -105,15 +133,73 @@ button:hover {
     color: var(--white);
 }
 
-.car-actions {
-    display: flex;
-    align-items: center;
-    gap: 15px;
-    margin-top: 15px;
-}
-
 .car-actions form {
     margin: 0;
+}
+
+.car-actions button,
+.car-actions a {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 120px;
+    min-height: 40px;
+    box-sizing: border-box;
+    text-align: center;
+    text-decoration: none;
+    border-radius: 6px;
+}
+
+.add-new-button {
+    display: inline-block;
+    background-color: var(--charcoal);
+    color: var(--white);
+    text-decoration: none;
+    padding: 12px 20px;
+    border-radius: 6px;
+    font-size: 14px;
+    font-weight: 600;
+    transition: background-color 0.2s ease;
+}
+
+.add-new-button:hover {
+    background-color: var(--dark-charcoal);
+}
+
+
+/* CARD ACTION BUTTONS */
+.card-actions {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 20px;
+}
+
+.card-actions form {
+    margin: 0;
+    display: flex;
+}
+
+.card-actions button,
+.card-actions a {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 120px;
+    min-height: 40px;
+    box-sizing: border-box;
+    padding: 9px 13px;
+    font-size: 13px;
+    font-weight: 600;
+    text-align: center;
+    text-decoration: none;
+    border-radius: 6px;
+}
+
+.card-actions form button {
+    width: 100%;
 }
 
 
@@ -289,10 +375,133 @@ a:hover {
 }
 
 
+/* BOOKING GRID */
+.booking-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 25px;
+    margin-top: 30px;
+}
+
+/* BOOKING CARD */
+.booking-card {
+    background-color: var(--white);
+    padding: 25px;
+    border-radius: 10px;
+    box-shadow: 0 3px 12px var(--shadow-light);
+    border: 1px solid var(--light-grey);
+}
+
+.booking-card h3 {
+    color: var(--charcoal);
+    font-size: 19px;
+    margin-top: 0;
+}
+
+.booking-card p {
+    color: var(--muted-grey);
+    font-size: 14px;
+    margin: 10px 0;
+}
+
+
+/* BOOKING HEADER */
+.booking-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 20px;
+    margin-bottom: 25px;
+}
+
+.booking-header h2 {
+    color: var(--charcoal);
+    margin-bottom: 8px;
+}
+
+.booking-header p {
+    color: var(--muted-grey);
+    margin: 0;
+}
+
+
+/* BOOKING STATUS LABELS */
+.booking-status {
+    display: inline-block;
+    padding: 5px 11px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.booking-status.requested {
+    background-color: var(--slate-grey);
+    color: var(--charcoal);
+}
+
+.booking-status.confirmed {
+    background-color: var(--available-bg);
+    color: var(--available-text);
+}
+
+.booking-status.active {
+    background-color: var(--rented-bg);
+    color: var(--rented-text);
+}
+
+.booking-status.completed {
+    background-color: var(--available-bg);
+    color: var(--available-text);
+}
+
+.booking-status.cancelled {
+    background-color: var(--maintenance-bg);
+    color: var(--maintenance-text);
+}
+
+
+/* BOOKING ACTIONS */
+.booking-actions form {
+    margin: 0;
+    display: flex;
+}
+
+.booking-actions button,
+.booking-actions a {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 145px;
+    min-height: 40px;
+    box-sizing: border-box;
+    padding: 9px 13px;
+    font-size: 13px;
+    font-weight: 600;
+    text-align: center;
+    text-decoration: none;
+    border-radius: 6px;
+}
+
+.booking-actions form button {
+    width: 100%;
+}
+
+.edit-button {
+    background-color: var(--slate-grey);
+    color: var(--charcoal);
+    transition: background-color 0.2s ease;
+}
+
+.edit-button:hover {
+    background-color: var(--light-grey);
+}
+
+
 /* TABLET RESPONSIVENESS */
 @media (max-width: 900px) {
     .car-grid,
-    .customer-grid {
+    .customer-grid,
+    .booking-grid {
         grid-template-columns: repeat(2, 1fr);
     }
 }
@@ -301,7 +510,8 @@ a:hover {
 /* MOBILE RESPONSIVENESS */
 @media (max-width: 600px) {
     .car-grid,
-    .customer-grid {
+    .customer-grid,
+    .booking-grid {
         grid-template-columns: 1fr;
     }
 
@@ -330,9 +540,4 @@ a:hover {
     header h1 {
         font-size: 24px;
     }
-
-    .car-actions {
-    flex-wrap: wrap;
-    gap: 10px;
-}
 }

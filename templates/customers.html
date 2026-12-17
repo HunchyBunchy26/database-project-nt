@@ -2,11 +2,18 @@
 
 {% block content %}
 
-    <h2>Our Customers</h2>
+    <div class="booking-header">
 
-    <a href="{{ url_for('add_customer') }}">Add a New Customer</a>
+        <div>
+            <h2>Our Customers</h2>
+            <p>View and manage your registered customers.</p>
+        </div>
 
-    <p>View and manage your registered customers.</p>
+        <a href="{{ url_for('add_customer') }}" class="add-new-button">
+            + Add a New Customer
+        </a>
+
+    </div>
 
     <div class="customer-grid">
         {% for customer in customers %}
@@ -14,13 +21,14 @@
 
                 <h3>{{ customer.first_name }} {{ customer.last_name }}</h3>
 
-                <p>Email: {{ customer.email }}</p>
-                <p>Phone: {{ customer.phone }}</p>
-                <p>Address: {{ customer.address }}</p>
+                <p><strong>Email: </strong> {{ customer.email }}</p>
+                <p><strong>Phone: </strong> {{ customer.phone }}</p>
+                <p><strong>Address: </strong> {{ customer.address }}</p>
 
-                <div class="car-actions">
+                <div class="card-actions">
 
-                    <a href="{{ url_for('edit_customer', customer_id=customer.customer_id) }}">
+                    <a href="{{ url_for('edit_customer', customer_id=customer.customer_id) }}"
+                        class="edit-button">
                         Edit Customer
                     </a>
 

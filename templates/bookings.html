@@ -2,11 +2,18 @@
 
 {% block content %}
 
-    <h2>Our Bookings</h2>
+    <div class="booking-header">
 
-    <a href="{{ url_for('add_booking') }}">Create a New Booking</a>
+        <div>
+            <h2>Our Bookings</h2>
+            <p>View and manage all customer bookings.</p>
+        </div>
 
-    <p>View and manage all customer bookings.</p>
+        <a href="{{ url_for('add_booking') }}" class="add-new-button">
+            + Create New Booking
+        </a>
+
+    </div>
 
     <div class="booking-grid">
 
@@ -14,61 +21,69 @@
 
             <div class="booking-card" id="booking-{{ booking.booking_id }}">
 
-                <h3>Booking #{{ booking.booking_id }}</h3>
+                <h3>Booking: {{ booking.booking_id }}</h3>
 
-                <p>Customer: {{ booking.customer.first_name }} {{ booking.customer.last_name }}</p>
+                <p><strong>Customer: </strong> {{ booking.customer.first_name }} {{ booking.customer.last_name }}</p>
 
-                <p>Car: {{ booking.car.make_model }}</p>
+                <p><strong>Car: </strong> {{ booking.car.make_model }}</p>
 
-                <p>Booking Date: {{ booking.booking_date }}</p>
+                <p><strong>Booking Date: </strong> {{ booking.booking_date }}</p>
 
-                <p>Start Date: {{ booking.start_date }}</p>
+                <p><strong>Start Date: </strong> {{ booking.start_date }}</p>
 
-                <p>End Date: {{ booking.end_date }}</p>
+                <p><strong>End Date: </strong> {{ booking.end_date }}</p>
 
-                <p>Collection Date: {{ booking.collection_date or 'Not collected' }}</p>
+                <p><strong>Collection Date: </strong> {{ booking.collection_date or 'Not collected' }}</p>
 
-                <p>Actual Return Date: {{ booking.actual_return_date or 'Not returned' }}</p>
+                <p><strong>Actual Return Date: </strong> {{ booking.actual_return_date or 'Not returned' }}</p>
 
-                <p>Status: {{ booking.status }}</p>
+                <p>
+                    <strong>Status: </strong>
+                    <span class="booking-status {{ booking.status|lower }}">
+                        {{ booking.status }}
+                    </span>
+                </p>
 
 
-                <div class="car-actions">
-                    <a href="{{ url_for('edit_booking', booking_id=booking.booking_id) }}">
-                        Edit Booking
-                    </a>
+                <div class="card-actions">
+
+                    {% if booking.status in ['Requested', 'Confirmed'] %}
+                        <a href="{{ url_for('edit_booking', booking_id=booking.booking_id) }}"
+                            class="edit-button">
+                                Edit Booking
+                        </a>
+                    {% endif %}
+
+                    {% if booking.status == 'Requested' %}
+                        <form action="{{ url_for('confirm_booking', booking_id=booking.booking_id) }}"
+                            method="POST">
+                            <button type="submit">Confirm Booking</button>
+                        </form>
+                    {% endif %}
+
+                    {% if booking.status == 'Confirmed' %}
+                        <form action="{{ url_for('start_booking', booking_id=booking.booking_id) }}"
+                            method="POST">
+                            <button type="submit">Mark as Collected</button>
+                        </form>
+                    {% endif %}
+
+                    {% if booking.status == 'Active' %}
+                        <form action="{{ url_for('complete_booking', booking_id=booking.booking_id) }}"
+                            method="POST">
+                            <button type="submit">Mark as Returned</button>
+                        </form>
+                    {% endif %}
+
+                    {% if booking.status in ['Requested', 'Confirmed'] %}
+                        <form action="{{ url_for('cancel_booking', booking_id=booking.booking_id) }}"
+                            method="POST"
+                            onsubmit="return confirm('Are you sure you want to cancel this booking?');">
+                            <button type="submit" class="delete-button">Cancel Booking</button>
+                        </form>
+                    {% endif %}
+
                 </div>
-
-                {% if booking.status == 'Requested' %}
-
-                    <form action="{{ url_for('confirm_booking', booking_id=booking.booking_id) }}"
-                        method="POST">
-                        <button type="submit">Confirm Booking</button>
-                    </form>
-
-                {% endif %}
-
-                {% if booking.status == 'Confirmed' %}
-                    <form action="{{ url_for('start_booking', booking_id=booking.booking_id) }}"
-                        method="POST">
-                        <button type="submit">Mark as Collected</button>
-                    </form>
-                {% endif %}
-
-                {% if booking.status == 'Active' %}
-                    <form action="{{ url_for('complete_booking', booking_id=booking.booking_id) }}"
-                        method="POST">
-                        <button type="submit">Mark as Returned</button>
-                    </form>
-                {% endif %}
-
-                {% if booking.status in ['Requested', 'Confirmed'] %}
-                    <form action="{{ url_for('cancel_booking', booking_id=booking.booking_id) }}"
-                        method="POST"
-                        onsubmit="return confirm('Are you sure you want to cancel this booking?');">
-                        <button type="submit">Cancel Booking</button>
-                    </form>
-                {% endif %}
 
             </div>
 

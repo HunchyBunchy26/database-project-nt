@@ -9,6 +9,23 @@
 <body>
     <header>
         <h1>Pick&amp;Go Car Rentals</h1>
+
+            <nav>
+                <a href="{{ url_for('cars') }}"
+                    class="{% if request.endpoint == 'cars' %}active{% endif %}">
+                    Cars
+                </a>
+
+                <a href="{{ url_for('customers') }}"
+                    class="{% if request.endpoint == 'customers' %}active{% endif %}">
+                    Customers
+                </a>
+
+                <a href="{{ url_for('bookings') }}"
+                    class="{% if request.endpoint == 'bookings' %}active{% endif %}">
+                    Bookings
+                </a>
+            </nav>
     </header>
 
     <main>
