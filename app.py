@@ -29,46 +29,16 @@ db.init_app(app)
 def home():
     return render_template('index.html')
 
+
+# =================================================================================
+# CAR MANAGEMENT 
+# =================================================================================
+
 @app.route('/cars')
 def cars():
     all_cars = Car.query.all()
     return render_template('cars.html', cars=all_cars)
 
-@app.route('/customers')
-def customers():
-    all_customers = Customer.query.all()
-    return render_template('customers.html', customers=all_customers)
-
-@app.route('/customers/add', methods=['GET', 'POST'])
-def add_customer():
-    if request.method == 'POST':
-
-        first_name = request.form.get('first_name', '').strip()
-        last_name = request.form.get('last_name', '').strip()
-        email = request.form.get('email', '').strip()
-        phone = request.form.get('phone', '').strip()
-        address = request.form.get('address', '').strip()
-
-        if not first_name or not last_name:
-            flash('Please enter the customer first and last name.', 'error')
-            return render_template('add_customer.html')
-
-        new_customer = Customer(
-            first_name=first_name,
-            last_name=last_name,
-            email=email or None,
-            phone=phone or None,
-            address=address or None
-        )
-
-        db.session.add(new_customer)
-        db.session.commit()
-
-        flash('Customer added successfully!', 'success')
-
-        return redirect(url_for('customers', _anchor=f'customer-{new_customer.customer_id}'))
-
-    return render_template('add_customer.html')
 
 @app.route('/cars/add', methods=['GET', 'POST'])
 def add_car():
@@ -174,3 +144,95 @@ def delete_car(car_id):
     flash('Car deleted successfully!', 'success')
 
     return redirect(url_for('cars'))
+
+
+# =================================================================================
+# CUSTOMER MANAGEMENT 
+# =================================================================================
+
+@app.route('/customers')
+def customers():
+    all_customers = Customer.query.all()
+    return render_template('customers.html', customers=all_customers)
+
+@app.route('/customers/add', methods=['GET', 'POST'])
+def add_customer():
+    if request.method == 'POST':
+
+        first_name = request.form.get('first_name', '').strip()
+        last_name = request.form.get('last_name', '').strip()
+        email = request.form.get('email', '').strip()
+        phone = request.form.get('phone', '').strip()
+        address = request.form.get('address', '').strip()
+
+        if not first_name or not last_name:
+            flash('Please enter the customer first and last name.', 'error')
+            return render_template('add_customer.html')
+
+        new_customer = Customer(
+            first_name=first_name,
+            last_name=last_name,
+            email=email or None,
+            phone=phone or None,
+            address=address or None
+        )
+
+        db.session.add(new_customer)
+        db.session.commit()
+
+        flash('Customer added successfully!', 'success')
+
+        return redirect(url_for('customers', _anchor=f'customer-{new_customer.customer_id}'))
+
+    return render_template('add_customer.html')
+
+@app.route('/customers/edit/<int:customer_id>', methods=['GET', 'POST'])
+def edit_customer(customer_id):
+    customer = Customer.query.get_or_404(customer_id)
+
+    if request.method == 'POST':
+
+        first_name = request.form.get('first_name', '').strip()
+        last_name = request.form.get('last_name', '').strip()
+        email = request.form.get('email', '').strip()
+        phone = request.form.get('phone', '').strip()
+        address = request.form.get('address', '').strip()
+
+        if not first_name or not last_name:
+            flash('Please enter the customer first and last name.', 'error')
+            return render_template('edit_customer.html', customer=customer)
+
+        customer.first_name = first_name
+        customer.last_name = last_name
+        customer.email = email or None
+        customer.phone = phone or None
+        customer.address = address or None
+
+        db.session.commit()
+
+        flash('Customer details updated successfully!', 'success')
+
+        return redirect(url_for(
+            'customers',
+            _anchor=f'customer-{customer.customer_id}'
+        ))
+
+    return render_template('edit_customer.html', customer=customer)
+
+@app.route('/customers/delete/<int:customer_id>', methods=['POST'])
+def delete_customer(customer_id):
+    customer = Customer.query.get_or_404(customer_id)
+
+    if customer.bookings:
+        flash('This customer cannot be deleted because they have a booking record.', 'error')
+        return redirect(url_for(
+            'customers',
+            _anchor=f'customer-{customer.customer_id}'
+        ))
+
+    db.session.delete(customer)
+    db.session.commit()
+
+    flash('Customer deleted successfully!', 'success')
+
+    return redirect(url_for('customers'))
