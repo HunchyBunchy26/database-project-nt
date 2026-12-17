@@ -78,6 +78,10 @@ def add_car():
 @app.route('/cars/edit/<int:car_id>', methods=['GET', 'POST'])
 def edit_car(car_id):
     car = Car.query.get_or_404(car_id)
+    
+    if car.availability_status == 'Rented':
+        flash('This car cannot be edited while it is rented out.', 'error')
+        return redirect(url_for('cars', _anchor=f'car-{car.car_id}'))
 
     if request.method == 'POST':
 
@@ -115,3 +119,22 @@ def edit_car(car_id):
         return redirect(url_for('cars', _anchor=f'car-{car.car_id}'))
 
     return render_template('edit_car.html', car=car)
+
+@app.route('/cars/delete/<int:car_id>', methods=['POST'])
+def delete_car(car_id):
+    car = Car.query.get_or_404(car_id)
+
+    if car.availability_status == 'Rented':
+        flash('This car cannot be deleted while it is rented out.', 'error')
+        return redirect(url_for('cars', _anchor=f'car-{car.car_id}'))
+
+    if car.bookings:
+        flash('This car cannot be deleted because it has a booking record.', 'error')
+        return redirect(url_for('cars', _anchor=f'car-{car.car_id}'))
+
+    db.session.delete(car)
+    db.session.commit()
+
+    flash('Car deleted successfully!', 'success')
+
+    return redirect(url_for('cars'))

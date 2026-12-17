@@ -10,7 +10,21 @@
     --white: #FFFFFF;
     --success: #4A7C59;
     --error: #C0392B;
+
+    /* STATUS COLOURS */
+    --available-bg: #E2F2E6;
+    --available-text: #287A3D;
+    --rented-bg: #FFF1D6;
+    --rented-text: #946200;
+    --maintenance-bg: #FCE4E4;
+    --maintenance-text: #B83232;
+
+    /* SHADOW COLOURS */
+    --shadow-light: rgba(0, 0, 0, 0.06);
+    --shadow-medium: rgba(0, 0, 0, 0.08);
+    --shadow-strong: rgba(0, 0, 0, 0.15);
 }
+
 
 
 /* GENERAL PAGE STYLING */
@@ -74,6 +88,34 @@ button:hover {
     background-color: var(--dark-charcoal);
 }
 
+.delete-button {
+    background-color: transparent;
+    color: var(--error);
+    border: 1px solid var(--error);
+    padding: 7px 14px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 13px;
+    font-weight: 500;
+    transition: all 0.3s ease;
+}
+
+.delete-button:hover {
+    background-color: var(--error);
+    color: var(--white);
+}
+
+.car-actions {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    margin-top: 15px;
+}
+
+.car-actions form {
+    margin: 0;
+}
+
 
 /* LINKS */
 a {
@@ -128,7 +170,60 @@ a:hover {
     padding: 30px;
     background-color: var(--white);
     border-radius: 10px;
-    box-shadow: 0 3px 12px rgba(0, 0, 0, 0.08);
+    box-shadow: 0 3px 12px var(--shadow-medium);
+}
+
+
+/* CAR GRID */
+.car-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 25px;
+    margin-top: 30px;
+}
+
+/* CAR CARD */
+.car-card {
+    background-color: var(--white);
+    padding: 25px;
+    border-radius: 10px;
+    box-shadow: 0 3px 12px var(--shadow-light);
+    border: 1px solid var(--light-grey);
+}
+
+.car-card h3 {
+    color: var(--charcoal);
+    font-size: 19px;
+    margin-top: 0;
+}
+
+.car-card p {
+    color: var(--muted-grey);
+    font-size: 14px;
+    margin: 10px 0;
+}
+
+.status {
+    display: inline-block;
+    padding: 4px 10px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.status.available {
+    background-color: var(--available-bg);
+    color: var(--available-text);
+}
+
+.status.rented {
+    background-color: var(--rented-bg);
+    color: var(--rented-text);
+}
+
+.status.maintenance {
+    background-color: var(--maintenance-bg);
+    color: var(--maintenance-text);
 }
 
 

@@ -8,17 +8,38 @@
     <p>Browse our available rental vehicles.</p>
 
     <div class="car-grid">
-    {% for car in cars %}
-        <div class="car-card" id="car-{{ car.car_id }}">
-            <h3>{{ car.make_model }}</h3>
+        {% for car in cars %}
+            <div class="car-card" id="car-{{ car.car_id }}">
+                <h3>{{ car.make_model }}</h3>
 
-            <p>Registration: {{ car.registration }}</p>
-            <p>Daily Rate: €{{ car.daily_rate }}</p>
-            <p>Status: {{ car.availability_status }}</p>
+                <p>Registration: {{ car.registration }}</p>
+                <p>Daily Rate: €{{ car.daily_rate }}</p>
+                <p>
+                    Status:
+                    <span class="status {{ car.availability_status|lower }}">
+                        {{ car.availability_status }}
+                    </span>
+                </p>
 
-            <a href="{{ url_for('edit_car', car_id=car.car_id) }}">Edit Car</a>
-        </div>
-    {% endfor %}
-</div>
+                <div class="car-actions">
+
+                    {% if car.availability_status != 'Rented' %}
+                        <a href="{{ url_for('edit_car', car_id=car.car_id) }}">Edit Car</a>
+                    {% else %}
+                        <span>Editing unavailable while rented.</span>
+                    {% endif %}
+
+                    <form action="{{ url_for('delete_car', car_id=car.car_id) }}"
+                        method="POST"
+                        onsubmit="return confirm('Are you sure you want to delete this car? This action cannot be undone.');">
+
+                        <button type="submit" class="delete-button">Delete</button>
+
+                    </form>
+
+                </div>
+            </div>
+        {% endfor %}
+    </div>
 
 {% endblock %}
