@@ -489,3 +489,23 @@ def complete_booking(booking_id):
         'bookings',
         _anchor=f'booking-{booking.booking_id}'
     ))
+    
+@app.route('/bookings/cancel/<int:booking_id>', methods=['POST'])
+def cancel_booking(booking_id):
+
+    booking = Booking.query.get_or_404(booking_id)
+
+    if booking.status not in ['Requested', 'Confirmed']:
+        flash('Only requested or confirmed bookings can be cancelled.', 'error')
+        return redirect(url_for('bookings'))
+
+    booking.status = 'Cancelled'
+
+    db.session.commit()
+
+    flash('Booking cancelled successfully!', 'success')
+
+    return redirect(url_for(
+        'bookings',
+        _anchor=f'booking-{booking.booking_id}'
+    ))
