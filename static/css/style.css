@@ -439,6 +439,11 @@ a:hover {
     color: var(--charcoal);
 }
 
+.booking-status.awaiting-payment {
+    background: var(--slate-grey);
+    color: var(--charcoal);
+}
+
 .booking-status.confirmed {
     background-color: var(--available-bg);
     color: var(--available-text);
@@ -494,6 +499,18 @@ a:hover {
 
 .edit-button:hover {
     background-color: var(--light-grey);
+}
+
+.payment-button {
+    background-color: var(--dark-charcoal);
+    color: var(--white);
+    border: 1px solid var(--dark-charcoal);
+    transition: background-color 0.2s ease;
+}
+
+.payment-button:hover {
+    background-color: var(--charcoal);
+    color: var(--white);
 }
 
 

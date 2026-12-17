@@ -3,6 +3,7 @@ import os
 from flask import Flask, render_template, request, redirect, url_for, flash
 from models import db, Customer, Car, Booking, Payment
 from datetime import date, datetime
+from decimal import Decimal, InvalidOperation
 from dotenv import load_dotenv
 
 load_dotenv()
@@ -296,7 +297,12 @@ def add_booking():
             
         overlapping_booking = Booking.query.filter(
             Booking.car_id == car_id,
-            Booking.status.in_(['Requested', 'Confirmed', 'Active']),
+            Booking.status.in_([
+                'Requested',
+                'Awaiting Payment',
+                'Confirmed',
+                'Active'
+            ]),
             Booking.start_date < end_date,
             Booking.end_date > start_date
         ).first()
@@ -315,7 +321,7 @@ def add_booking():
             booking_date=date.today(),
             start_date=start_date,
             end_date=end_date,
-            status='Requested'
+            status='Awaiting Payment'
         )
 
         db.session.add(new_booking)
@@ -339,7 +345,7 @@ def edit_booking(booking_id):
 
     booking = Booking.query.get_or_404(booking_id)
 
-    if booking.status not in ['Requested', 'Confirmed']:
+    if booking.status not in ['Requested', 'Awaiting Payment']:
         flash('Only requested or confirmed bookings can be edited.', 'error')
         return redirect(url_for(
             'bookings',
@@ -396,7 +402,12 @@ def edit_booking(booking_id):
         overlapping_booking = Booking.query.filter(
             Booking.car_id == car_id,
             Booking.booking_id != booking.booking_id,
-            Booking.status.in_(['Requested', 'Confirmed', 'Active']),
+            Booking.status.in_([
+                'Requested',
+                'Awaiting Payment',
+                'Confirmed',
+                'Active'
+            ]),
             Booking.start_date < end_date,
             Booking.end_date > start_date
         ).first()
@@ -495,7 +506,7 @@ def cancel_booking(booking_id):
 
     booking = Booking.query.get_or_404(booking_id)
 
-    if booking.status not in ['Requested', 'Confirmed']:
+    if booking.status not in ['Requested', 'Awaiting Payment']:
         flash('Only requested or confirmed bookings can be cancelled.', 'error')
         return redirect(url_for('bookings'))
 
@@ -509,3 +520,47 @@ def cancel_booking(booking_id):
         'bookings',
         _anchor=f'booking-{booking.booking_id}'
     ))
+    
+@app.route('/payments/add/<int:booking_id>', methods=['GET', 'POST'])
+def record_payment(booking_id):
+
+    booking = Booking.query.get_or_404(booking_id)
+
+    if booking.status != 'Awaiting Payment':
+        flash('Payment can only be recorded for bookings awaiting payment.', 'error')
+        return redirect(url_for('bookings'))
+
+    if booking.payments:
+        flash('A payment has already been recorded for this booking.', 'error')
+        return redirect(url_for('bookings'))
+
+    if request.method == 'POST':
+
+        payment_date = date.today()
+        rental_days = (booking.end_date - booking.start_date).days
+        amount = Decimal(str(booking.car.daily_rate)) * rental_days
+
+        new_payment = Payment(
+            booking_id=booking.booking_id,
+            payment_date=payment_date,
+            amount=amount,
+            payment_method='Card',
+            status='Paid'
+        )
+
+        booking.status = 'Confirmed'
+
+        db.session.add(new_payment)
+        db.session.commit()
+
+        flash('Payment recorded and booking confirmed successfully!', 'success')
+
+        return redirect(url_for(
+            'bookings',
+            _anchor=f'booking-{booking.booking_id}'
+        ))
+
+    return render_template(
+        'add_payment.html',
+        booking=booking
+    )

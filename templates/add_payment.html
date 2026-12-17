@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<div class="booking-header">
+    <div>
+        <h2>Record Payment</h2>
+        <p>Review the booking details and confirm full payment.</p>
+    </div>
+</div>
+
+<div class="form-container">
+
+    <h3>Booking {{ booking.booking_id }}</h3>
+
+    <p>
+        <strong>Customer:</strong>
+        {{ booking.customer.first_name }} {{ booking.customer.last_name }}
+    </p>
+
+    <p>
+        <strong>Vehicle:</strong>
+        {{ booking.car.make_model }}
+    </p>
+
+    <p>
+        <strong>Daily Rate:</strong>
+        €{{ "%.2f"|format(booking.car.daily_rate) }}
+    </p>
+
+    <p>
+        <strong>Rental Period:</strong>
+        {{ booking.start_date }} – {{ booking.end_date }}
+    </p>
+
+    <p>
+        <strong>Rental Days:</strong>
+        {{ (booking.end_date - booking.start_date).days }}
+    </p>
+
+    <hr>
+
+    <h3>
+        Total Payment:
+        €{{ "%.2f"|format(booking.car.daily_rate * (booking.end_date - booking.start_date).days) }}
+    </h3>
+
+    <p><strong>Payment Method:</strong> Card</p>
+
+    <form method="POST">
+        <button type="submit">Confirm Payment</button>
+    </form>
+
+    <a href="{{ url_for('bookings') }}">Back to Bookings</a>
+
+</div>
+
+{% endblock %}
