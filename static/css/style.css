@@ -291,7 +291,8 @@ a:hover {
 
 /* TABLET RESPONSIVENESS */
 @media (max-width: 900px) {
-    .car-grid {
+    .car-grid,
+    .customer-grid {
         grid-template-columns: repeat(2, 1fr);
     }
 }
@@ -299,7 +300,8 @@ a:hover {
 
 /* MOBILE RESPONSIVENESS */
 @media (max-width: 600px) {
-    .car-grid {
+    .car-grid,
+    .customer-grid {
         grid-template-columns: 1fr;
     }
 
