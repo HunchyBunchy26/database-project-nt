@@ -260,3 +260,50 @@ a:hover {
         transform: translateY(0);
     }
 }
+
+
+/* TABLET RESPONSIVENESS */
+@media (max-width: 900px) {
+    .car-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+
+/* MOBILE RESPONSIVENESS */
+@media (max-width: 600px) {
+    .car-grid {
+        grid-template-columns: 1fr;
+    }
+
+    main {
+        width: 90%;
+        margin: 20px auto;
+    }
+
+    .form-card {
+        width: 100%;
+        padding: 20px;
+        box-sizing: border-box;
+    }
+
+    .form-card input,
+    .form-card select {
+        width: 100%;
+        box-sizing: border-box;
+    }
+
+    header {
+        padding: 18px 15px;
+        text-align: center;
+    }
+
+    header h1 {
+        font-size: 24px;
+    }
+
+    .car-actions {
+    flex-wrap: wrap;
+    gap: 10px;
+}
+}
