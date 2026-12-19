@@ -10,7 +10,7 @@ load_dotenv()
 
 app = Flask(__name__)
 
-app.config['SECRET_KEY'] = os.environ.get('SECRET_KEY', 'my-car-rental-secret')
+app.config['SECRET_KEY'] = os.environ.get('SECRET_KEY')
 
 
 database_url = os.environ.get('DATABASE_URL')
